@@ -352,11 +352,18 @@
   .arch {
     display: grid;
     grid-template-columns: 1fr 56px 1fr 56px 1fr 56px 1fr;
+    grid-template-rows: 1fr;            /* exactly one row — never wrap */
+    grid-auto-flow: column;            /* keep every item on that row  */
     align-items: stretch;
     width: 100%;
     max-width: 1340px;
     margin-top: 9vh;   /* more breathing room below the title block */
+    position: relative; /* positioning context for the loop frame */
   }
+  /* 1fr columns must be allowed to shrink, or .stage content forces an
+     overflow that looks like a wrap. This is what kept the grid
+     flipping between single-row and 2×2. */
+  .arch > * { min-width: 0; }
   .arch .stage {
     background: var(--card);
     border: 1px solid var(--line);
@@ -406,6 +413,43 @@
     color: var(--azure-navy);
     font-size: 26px;
     font-weight: 300;
+  }
+  /* Stage 3 ⇄ Stage 4 is the only reversible step: building sends us
+     back to extend the spec artefacts. Bidirectional glyph, emphasised. */
+  .arch .arrow-loop {
+    color: var(--azure-mid, var(--azure-navy));
+    font-size: 30px;
+    font-weight: 500;
+  }
+  /* Loop note: a dashed underline + caption sitting directly BELOW
+     Stage 3 + Stage 4 — the only reversible step. .arch is locked to
+     one row (1fr 56 1fr 56 1fr 56 1fr), so the note is absolutely
+     positioned: the horizontal span (left/right) is the same calc the
+     frame proved correct (encloses Stage 3 left → Stage 4 right);
+     vertically it hangs just under the card row. */
+  .arch .loop-note {
+    --fr: calc((100% - 168px) / 4);
+    position: absolute;
+    left: calc(var(--fr) * 2 + 112px);
+    right: 0;
+    top: 100%;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1.5px dashed var(--azure-mid, var(--azure-navy));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--sans);
+    font-size: clamp(13px, 1vw, 15px);
+    color: var(--ink-soft);
+    text-align: center;
+  }
+  .arch .loop-note b { color: var(--ink); font-weight: 600; }
+  .arch .loop-note .loop-glyph {
+    font-size: 18px;
+    color: var(--azure-mid, var(--azure-navy));
+    flex-shrink: 0;
   }
 
   /* Per-stage sticky-scroll (big process shot + side note) ─────
@@ -704,6 +748,12 @@
     .st-figure { height: 46vh; }
     .arch { grid-template-columns: 1fr; gap: 14px; max-width: 420px; }
     .arch .arrow { transform: rotate(90deg); height: 30px; }
+    .arch .arrow-loop { transform: rotate(90deg); }
+    /* single-column stack: the note's column-based horizontal calc
+       can't position sensibly when stages are stacked vertically —
+       the rotated ⇄ arrow already carries the "reversible" signal,
+       so drop the note here. */
+    .arch .loop-note { display: none; }
   }
 </style>
 </head>
@@ -841,14 +891,23 @@
     <div class="arrow reveal d2">&rarr;</div>
     <div class="stage reveal d3">
       <span class="tag t-sand">Stage 3</span>
-      <h3>Structure &amp; Components</h3>
-      <div class="deliv"><b>design.md</b> + <b>struct.md</b> + <b>spec.md</b> + Components, then validate the render.</div>
+      <h3>Feature &amp; Visual Control</h3>
+      <div class="deliv"><b>design.md</b> + <b>struct.md</b> + <b>spec.md</b> + <b>Components</b>, then validate the render.</div>
     </div>
-    <div class="arrow reveal d3">&rarr;</div>
+    <div class="arrow arrow-loop reveal d3">&#8644;</div>
     <div class="stage reveal d4">
       <span class="tag t-mint">Stage 4</span>
       <h3>A running iOS app</h3>
       <div class="deliv">Build each page, then <b>build &amp; package the app</b>.</div>
+    </div>
+    <!-- Loop note: a dashed underline + caption directly BELOW Stage 3
+         + Stage 4 — the only reversible step. Building reveals gaps
+         that send us back to extend the four spec artefacts, kept in
+         sync. Absolutely positioned under that pair (reuses the same
+         horizontal calc the frame proved correct). -->
+    <div class="loop-note reveal d4">
+      <span class="loop-glyph">&#8635;</span>
+      <span>Building reveals gaps — we go back and extend <b>the four spec artefacts</b>, kept in sync</span>
     </div>
   </div>
 </section>
