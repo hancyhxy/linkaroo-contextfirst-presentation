@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Context First — Xinyi Han · Checkpoint 3</title>
+<!--
+  Scrollytelling presentation for AussieBridge / Linkaroo Checkpoint 3.
+
+  ACT 1  Context First
+    S1  Title      — minimal: logo + Linkaroo + "Context-First." + one line  (light)
+    S2  Product    — cover.png App-Store quad on a near-black bleed          (dark)
+    S3  Concept    — intro line for the five mechanisms                       (light)
+    S4  Mechanisms — City-Echo sticky-scroll: left phone shot, right note × 5
+  ACT 2  How I Built  (blue, no orange)
+    S5  Workflow   — title + 4-stage architecture overview (merged)
+    S6-9  Stages    — each a sticky-scroll: big process shot + side note,
+                     13 steps total, sourced from ./process/
+  ACT 3  Media
+    S11 Video      — YouTube embed
+    S12 Demo       — final flow wall
+
+  Two observers run in parallel:
+    · sceneObserver  → .is-active on the scene owning the viewport (rail + reveal)
+    · stepObserver   → drives in-scene content swaps for the two sticky-scrolls
+-->
+<style>
+  :root {
+    /* Linkaroo brand pair (docs/branding/logo.svg) */
+    --azure-navy:   #0C2C5C;
+    --azure-mid:    #1a5a8a;
+    --sky-cyan:     #22D3EE;
+
+    /* engineering neutrals (Act 2) */
+    --bg:            #fbfaf7;
+    --card:          #ffffff;
+    --ink:           #1b1b1b;
+    --ink-soft:      #6b6b6b;
+    --line:          #e6e3dc;
+    --line-strong:   #d4d0c7;
+    --tag-blue:      #d9eaff;  --tag-blue-ink:  #1f4d8a;
+    --tag-mint:      #d6efe1;  --tag-mint-ink:  #1f6b4a;
+    --tag-lilac:     #e6dcf5;  --tag-lilac-ink: #5b3a8a;
+    --tag-sand:      #f0e8d3;  --tag-sand-ink:  #7a6230;
+
+    /* light cream (Act 1) */
+    --cream:        #ebe4da;
+    --cream-top:    #f2ece1;
+    --cream-bottom: #e6ddce;
+
+    --serif: "Source Serif 4", "Source Serif Pro", "Tiempos", Georgia, "Songti SC", serif;
+    --sans:  "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+    --ease: cubic-bezier(.5, .05, .2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--cream);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ─── Scene = one full-viewport snap stop ─────────────────── */
+  .scene {
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 7vh 6vw;
+    scroll-snap-align: center;
+    position: relative;
+  }
+
+  /* generic enter-fade for static scenes */
+  .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 1s var(--ease), transform 1s var(--ease);
+  }
+  .scene.is-active .reveal { opacity: 1; transform: none; }
+  .scene.is-active .reveal.d1 { transition-delay: .15s; }
+  .scene.is-active .reveal.d2 { transition-delay: .35s; }
+  .scene.is-active .reveal.d3 { transition-delay: .55s; }
+  .scene.is-active .reveal.d4 { transition-delay: .75s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { transition: none; opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 4vh; left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+  }
+  .scroll-hint::after {
+    content: "";
+    width: 1px; height: 38px;
+    background: linear-gradient(var(--ink-soft), transparent);
+    animation: drip 2.2s var(--ease) infinite;
+  }
+  @keyframes drip {
+    0%   { transform: scaleY(0); transform-origin: top; opacity: 0; }
+    35%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    70%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+    100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     ACT 1 — CONTEXT FIRST
+     ════════════════════════════════════════════════════════════ */
+  .act1 { background: var(--cream); color: var(--azure-navy); }
+
+  /* S1 — minimal title (light, no image) */
+  #scene-title {
+    background: linear-gradient(165deg,
+      var(--cream-top) 0%, var(--cream) 55%, var(--cream-bottom) 100%);
+  }
+  #scene-title .brand {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 5vh;
+  }
+  #scene-title .brand svg { display: block; }
+  #scene-title .brand .name {
+    font-family: var(--sans);
+    font-size: clamp(20px, 2.1vw, 30px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--azure-navy);
+  }
+  #scene-title h1 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(52px, 9vw, 140px);
+    line-height: 1.0;
+    letter-spacing: -0.025em;
+    color: var(--azure-navy);
+  }
+  #scene-title h1 .dot { color: var(--sky-cyan); }
+  #scene-title .tag {
+    margin-top: 5vh;
+    font-size: clamp(15px, 1.7vw, 23px);
+    color: var(--ink-soft);
+    max-width: 30ch;
+    line-height: 1.5;
+    text-align: center;
+  }
+  #scene-title .tag b { color: var(--azure-mid); font-weight: 600; }
+
+  /* S2 — product quad, near-black bleed (dark) */
+  #scene-product { background: #0a0a0a; color: #fff; padding: 4vh 2vw; }
+  #scene-product .frame {
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #scene-product img {
+    width: min(1500px, 95vw);
+    max-width: 95vw;
+    max-height: 74vh;
+    height: auto;
+    object-fit: contain;
+    /* the asset has its own black backdrop — no frame, it just bleeds */
+  }
+  #scene-product .caption { margin-top: 3.4vh; text-align: center; max-width: 60ch; }
+  #scene-product .caption .l1 {
+    font-family: var(--sans);   /* not a title — sans per the global rule */
+    font-size: clamp(20px, 2.3vw, 30px);
+    font-weight: 600;
+    color: #fff;
+  }
+  #scene-product .caption .l1 em { font-style: italic; color: var(--sky-cyan); }
+  #scene-product .caption .l2 {
+    margin-top: 10px;
+    font-size: clamp(12px, 1.2vw, 15px);
+    color: rgba(255,255,255,.55);
+    line-height: 1.55;
+  }
+
+  /* S3 — concept intro (light) */
+  #scene-concept-intro { background: var(--cream); }
+  #scene-concept-intro .concept-head {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(34px, 5.5vw, 76px);
+    color: var(--azure-navy);
+    text-align: center;
+    line-height: 1.05;
+  }
+  #scene-concept-intro .concept-line {
+    margin-top: 4vh;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: clamp(15px, 1.6vw, 22px);
+    max-width: 52ch;
+    line-height: 1.6;
+  }
+  #scene-concept-intro .concept-line b { color: var(--azure-navy); font-weight: 600; }
+
+  /* S4 — five mechanisms · vertical-scroll-driven horizontal track ──
+     #cc-track-wrap is tall (5×100vh) and provides the scroll distance.
+     .cc-sticky pins one viewport; .cc-track is a 500vw flex row of 5
+     panels, shifted left via translateX driven by scroll progress
+     (--p, 0→1) set by JS. Self-contained: only touches .cc-* here. */
+  /* This act is 500vh and scroll-driven — opt it out of the global
+     y scroll-snap so the horizontal track moves smoothly (only this
+     scene; every other act keeps snapping normally). */
+  .cc-scrolly { background: var(--cream); position: relative; scroll-snap-align: none; }
+  .cc-track-wrap { height: 500vh; position: relative; }
+  .cc-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;            /* hard guard: 500vw must not leak out */
+  }
+  .cc-track {
+    --n: 4;                       /* panel count — single source of truth */
+    display: flex;
+    width: calc(var(--n) * 100vw);
+    height: 100%;
+    will-change: transform;
+    transform: translateX(calc(var(--p, 0) * (var(--n) - 1) * -100vw));
+  }
+  .cc-panel {
+    width: 100vw;
+    height: 100%;
+    flex: 0 0 100vw;
+    display: grid;
+    /* both columns size to content (no 1fr) so the image+text group
+       is centred as a whole — fixes the off-to-the-right framing. */
+    grid-template-columns: auto clamp(320px, 30vw, 440px);
+    align-items: center;
+    justify-content: center;
+    gap: clamp(32px, 5vw, 90px);
+    padding: 6vh 7vw;
+  }
+  .cc-shots {
+    min-width: 0;
+    height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(14px, 1.6vw, 28px);
+  }
+  .cc-shots img {
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 24px 56px rgba(12,44,92,.16);
+  }
+  .cc-shots.one img { max-height: 80vh; }
+  .cc-shots.two img { max-height: 76vh; }   /* two side-by-side: slightly shorter */
+  .cc-text {
+    min-width: 0;
+    max-width: 460px;
+  }
+  /* Act-4 number + mechanism title = act-level big titles → serif. */
+  .cc-text .n {
+    font-family: var(--serif);
+    font-size: clamp(48px, 6vw, 88px);
+    font-weight: 700;
+    color: var(--azure-navy);
+    line-height: 1;
+  }
+  .cc-text h3 {
+    margin-top: 2.2vh;
+    font-family: var(--serif);
+    font-size: clamp(26px, 3.2vw, 46px);
+    font-weight: 600;
+    color: var(--azure-navy);
+    line-height: 1.12;
+  }
+  .cc-text p {
+    margin-top: 2.4vh;
+    font-size: clamp(15px, 1.5vw, 20px);
+    color: var(--ink-soft);
+    line-height: 1.62;
+    max-width: 42ch;
+  }
+  .cc-idx {
+    position: absolute;
+    bottom: 4vh; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 9px;
+    z-index: 5;
+  }
+  .cc-idx span {
+    width: 26px; height: 3px; border-radius: 2px;
+    background: rgba(12,44,92,.18);
+    transition: background .35s var(--ease);
+  }
+  .cc-idx span.on { background: var(--azure-navy); }
+
+  /* ════════════════════════════════════════════════════════════
+     ACT 2 — HOW I BUILT  (blue, no orange)
+     ════════════════════════════════════════════════════════════ */
+  .act2 { background: var(--bg); color: var(--ink); }
+
+  .eyebrow {
+    color: var(--azure-navy);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    border-top: 2px solid var(--azure-navy);
+    padding-top: 10px;
+    display: inline-block;
+    margin-bottom: 22px;
+  }
+  /* Act-level main title — serif, matching #scene-concept-intro. */
+  .act2 h2.big {
+    font-family: var(--serif);
+    font-size: clamp(34px, 5.5vw, 72px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--azure-navy);
+    text-align: center;
+    line-height: 1.05;
+  }
+  /* The "AI–UX Engineer Loop" half — sans (not a title), slightly
+     lighter, so the serif "How I Built:" stays the lead. */
+  .act2 h2.big .big-sub {
+    font-family: var(--sans);
+    font-weight: 600;
+    color: var(--azure-mid);
+  }
+  /* Subtitle under the serif main title — sans, per the global rule. */
+  .act2 .subhead {
+    font-family: var(--sans);
+    font-size: clamp(15px, 1.6vw, 21px);
+    color: var(--ink-soft);
+    text-align: center;
+    margin: 18px auto 0;
+    letter-spacing: .02em;
+  }
+
+  /* 4-stage architecture overview */
+  .arch {
+    display: grid;
+    grid-template-columns: 1fr 56px 1fr 56px 1fr 56px 1fr;
+    align-items: stretch;
+    width: 100%;
+    max-width: 1340px;
+    margin-top: 9vh;   /* more breathing room below the title block */
+  }
+  .arch .stage {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 22px 26px;
+    position: relative;
+  }
+  .scene.is-active .arch .stage { animation: stageIn .7s var(--ease) both; }
+  .arch .stage:nth-child(3) { animation-delay: .12s; }
+  .arch .stage:nth-child(5) { animation-delay: .24s; }
+  .arch .stage:nth-child(7) { animation-delay: .36s; }
+  @keyframes stageIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .arch .stage .tag {
+    position: absolute;
+    top: -11px; left: 20px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border-radius: 6px;
+  }
+  .t-blue  { background: var(--tag-blue);  color: var(--tag-blue-ink); }
+  .t-lilac { background: var(--tag-lilac); color: var(--tag-lilac-ink); }
+  .t-sand  { background: var(--tag-sand);  color: var(--tag-sand-ink); }
+  .t-mint  { background: var(--tag-mint);  color: var(--tag-mint-ink); }
+  .arch .stage h3 {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+  /* Third line: what this stage delivered. No rule line — just space. */
+  .arch .stage .deliv {
+    font-family: var(--sans);
+    font-size: clamp(14px, 1.1vw, 16px);   /* up from 13px — projector-legible */
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-top: 6px;
+  }
+  .arch .stage .deliv b { color: var(--ink); font-weight: 600; }
+  .arch .arrow {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--azure-navy);
+    font-size: 26px;
+    font-weight: 300;
+  }
+
+  /* Per-stage sticky-scroll (big process shot + side note) ─────
+     Same machine as .cc-* but tuned for wide landscape screenshots. */
+  .st-scrolly { background: var(--bg); position: relative; }
+  .st-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 380px);
+    align-items: center;
+    gap: clamp(28px, 3vw, 56px);
+    padding: 5vh 3.5vw;
+    overflow: hidden;            /* hard guard: nothing leaves the slide */
+  }
+  .st-figure {
+    min-width: 0;
+    height: 86vh;
+    display: grid;               /* shots stack in one cell, no absolute */
+    place-items: center;
+  }
+  .st-figure .shot {
+    grid-area: 1 / 1;            /* every shot occupies the same cell */
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100%;
+    opacity: 0;
+    transition: opacity .5s var(--ease);
+  }
+  .st-figure .shot.on { opacity: 1; }
+  .st-figure .shot img {
+    max-width: 100%;
+    max-height: 86vh;
+    width: auto; height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 56px rgba(27,27,27,.16);
+  }
+  /* All four stages share this tuned layout: wider text column, eased
+     gap, asymmetric padding (group sits left, text clears the rail),
+     shot at ~85%. (Was Stage-1-only; promoted to the common rule.) */
+  .st-scrolly .st-stage {
+    grid-template-columns: minmax(0, 1fr) clamp(360px, 34vw, 500px);
+    gap: clamp(18px, 1.4vw, 28px);
+    padding-left: 3vw;
+    padding-right: 7vw;
+  }
+  .st-scrolly .st-figure { height: 73vh; }
+  .st-scrolly .st-figure .shot img { max-height: 73vh; }
+  /* paired web↔phone shot (Stage 4): a wide HTML mock + a tall phone
+     render side by side. Constrain each so neither blows out the cell
+     and the note column stays intact. */
+  .st-figure .shot.pair { gap: clamp(16px, 1.8vw, 32px); }
+  .st-figure .shot.pair img { border-radius: 10px; }
+  .st-figure .shot.pair .web {
+    max-width: 62%;
+    max-height: 70vh;
+    width: auto; height: auto;
+  }
+  .st-figure .shot.pair .phone {
+    max-width: 26%;
+    max-height: 76vh;
+    width: auto; height: auto;
+  }
+  /* Stacked terminal shot (Stage 2): two terminal captures composed as
+     one — back one offset down-right behind the front one, for depth.
+     Still a single .shot unit, so scroll-swap logic is untouched. */
+  .st-figure .shot.stack {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .st-figure .shot.stack img {
+    position: absolute;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    box-shadow: 0 22px 50px rgba(27,27,27,.26);
+    max-width: none;
+  }
+  .st-figure .shot.stack .back {
+    width: 78%;
+    top: 0; right: 0;
+    opacity: .92;
+    transform: rotate(1.4deg);
+  }
+  .st-figure .shot.stack .front {
+    width: 78%;
+    bottom: 0; left: 0;
+    z-index: 2;
+    transform: rotate(-1deg);
+  }
+  /* stack-tl variant: front sits TOP-LEFT, back peeks BOTTOM-RIGHT.
+     Only Stage 2 step 3 uses it; the plain .stack (terminals, Components)
+     keeps the original orientation. */
+  .st-figure .shot.stack-tl .front {
+    top: 0; left: 0;
+    bottom: auto; right: auto;
+    transform: rotate(-1deg);
+    z-index: 1;            /* top-left image (htmlfull) — now behind */
+    opacity: 1;            /* both shots fully opaque (override .back .92) */
+  }
+  .st-figure .shot.stack-tl .back {
+    bottom: 0; right: 0;
+    top: auto; left: auto;
+    transform: rotate(1.4deg);
+    z-index: 3;            /* bottom-right image (figmatohtml) — on top now */
+    opacity: 1;
+  }
+  /* These two images differ wildly in aspect ratio; cap each by both
+     width AND height and use object-fit so neither gets stretched. */
+  .st-figure .shot.stack-tl .front {
+    width: auto; max-width: 66%;
+    max-height: 74%;
+    object-fit: contain;
+  }
+  .st-figure .shot.stack-tl .back {
+    width: auto; max-width: 60%;
+    max-height: 64%;
+    object-fit: contain;
+  }
+
+  .st-note {
+    min-width: 0;                /* allow grid track to bound it */
+  }
+  /* Stage 1 only: two logos in place of the badge — Stitch (bitmap)
+     + Figma (inline SVG). Equal visual height, baseline-aligned. */
+  .st-note .st-logos {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+  /* Identical tiles: same box, same radius — one light, one black. */
+  .st-note .st-logos .tile {
+    width: 72px;
+    height: 72px;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .st-note .st-logos .tile-stitch { background: #fff; }
+  .st-note .st-logos .tile-stitch img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;          /* Stitch art already fills its frame */
+  }
+  /* Xcode official icon: transparent bg + diagonal hammer = visually
+     smaller than the other (full-bleed) logos at the same box size.
+     So this tile is enlarged (80 vs 72) and the art fills it, while
+     contain keeps the protruding hammer from being clipped. */
+  .st-note .st-logos .tile-xcode {
+    background: #fff;
+    width: 80px;
+    height: 80px;
+  }
+  .st-note .st-logos .tile-xcode img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  /* .tile-figma = black icon tile; reused for Cursor too. */
+  .st-note .st-logos .tile-figma { background: #0a0a0a; }
+  .st-note .st-logos .tile-figma svg {
+    height: 56%;                /* mark sits with even padding in the tile */
+    width: auto;
+    display: block;
+  }
+  /* Claude Code mark — bitmap carries its own dark bg. Scale to fill
+     (cover) so that built-in bg reaches the tile edge instead of
+     floating as a grey square inside the black tile. */
+  .st-note .st-logos .tile-claude { background: #0a0a0a; }
+  .st-note .st-logos .tile-claude img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .st-note .st-logos .plus {
+    color: var(--ink-soft);
+    font-size: 20px;
+    font-weight: 300;
+  }
+  /* The right column's focal line (all stages): biggest, near-black,
+     bold. Outranks the action eyebrow below it. 52px bottom margin
+     separates this focal line from the action block. */
+  .st-note .stage-name {
+    font-size: clamp(30px, 3.6vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: var(--ink);
+    line-height: 1.1;
+    margin-bottom: 52px;
+  }
+  .st-note h3 {
+    font-size: clamp(20px, 2.1vw, 30px);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.18;
+    margin-bottom: 22px;
+  }
+  .st-note .swap { transition: opacity .38s var(--ease), transform .38s var(--ease); }
+  .st-note.is-fading .swap { opacity: 0; transform: translateY(8px); }
+  .st-note .step-no {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--azure-mid);
+    letter-spacing: .1em;
+    margin-bottom: 10px;
+  }
+  /* Small uppercase eyebrow above the body (all stages) — a guide
+     word, navy, deliberately quieter than the stage-name focal line. */
+  .st-note .step-head {
+    font-size: clamp(13px, 1.35vw, 18px);
+    font-weight: 700;
+    color: var(--azure-navy);   /* same navy as the Context-First title page */
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  /* Stage 3 mock: the full step list stays visible in step-head; the
+     current item is <b> (navy, inherited), the rest .dim (faded). */
+  .st-note .step-head .dim {
+    color: var(--ink-soft);
+    font-weight: 600;
+    opacity: .55;
+  }
+  .st-note .step-body {
+    font-size: clamp(18px, 1.9vw, 26px);
+    color: var(--ink-soft);
+    line-height: 1.58;
+  }
+  .st-note .step-body b { color: var(--ink); font-weight: 600; }
+  .st-note .idx { margin-top: 3.4vh; display: flex; gap: 8px; }
+  .st-note .idx span {
+    width: 22px; height: 3px; border-radius: 2px;
+    background: rgba(27,27,27,.14);
+    transition: background .35s var(--ease);
+  }
+  .st-note .idx span.on { background: var(--azure-navy); }
+  .st-steps { position: relative; }
+  .st-step { height: 88vh; }
+
+  /* ════════════════════════════════════════════════════════════
+     ACT 3 — MEDIA & DEMO
+     ════════════════════════════════════════════════════════════ */
+  .act3 { background: var(--azure-navy); color: #fff; }
+  #scene-video h2 {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(32px, 5vw, 60px);
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 4vh;
+  }
+  .video-frame {
+    width: min(960px, 90vw);
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    border: 1px solid rgba(255,255,255,.14);
+  }
+  .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  /* ─── Progress rail ───────────────────────────────────────── */
+  .rail {
+    position: fixed;
+    top: 50%; right: 22px;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 12px;
+    z-index: 50;
+  }
+  .rail a {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: rgba(120,120,120,.32);
+    transition: all .35s var(--ease);
+    display: block;
+  }
+  .rail a.on { background: var(--azure-navy); transform: scale(1.45); }
+
+  @media (max-width: 820px) {
+    .rail { display: none; }
+    .st-stage { flex-direction: column; gap: 20px; padding: 5vh 6vw; }
+    .cc-panel { grid-template-columns: 1fr; gap: 18px; padding: 5vh 6vw; }
+    .cc-shots { height: 46vh; }
+    .st-figure { height: 46vh; }
+    .arch { grid-template-columns: 1fr; gap: 14px; max-width: 420px; }
+    .arch .arrow { transform: rotate(90deg); height: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="rail" aria-hidden="true"></nav>
+
+<!-- ══════════ ACT 1 · CONTEXT FIRST ══════════ -->
+
+<!-- S1 · minimal title (light, no image) -->
+<section class="scene act1" id="scene-title" data-label="Context First">
+  <div class="brand reveal">
+    <!-- Linkaroo mark, inlined from docs/branding/logo.svg (two linked rings) -->
+    <svg width="46" height="46" viewBox="0 0 1024 1024" aria-hidden="true">
+      <circle cx="632" cy="512" r="240" fill="#0C2C5C"/>
+      <circle cx="392" cy="512" r="180" fill="#22D3EE"/>
+    </svg>
+    <span class="name">Linkaroo</span>
+  </div>
+  <h1 class="reveal d1">Context-First<span class="dot">.</span></h1>
+  <p class="tag reveal d3">Xinyi Han</p>
+  <div class="scroll-hint reveal d4">Scroll</div>
+</section>
+
+<!-- S2 · product quad on near-black bleed (dark) -->
+<section class="scene" id="scene-product" data-label="The Product">
+  <div class="frame">
+    <img class="reveal" src="./screenshots/cover.png"
+         alt="App Store style screens — personalize, arrive, sourced answers, 1-on-1 help"
+         loading="eager" decoding="async">
+  </div>
+  <div class="caption">
+    <p class="l1 reveal d2">Everything is filtered for <em>each user.</em></p>
+  </div>
+</section>
+
+<!-- S3 · concept intro (light) -->
+<section class="scene act1" id="scene-concept-intro" data-label="Core Concept">
+  <h2 class="concept-head reveal">The Core Concept: Just For You</h2>
+  <p class="concept-line reveal d1">
+    Newcomers don't suffer from a shortage of information — they suffer from
+    <b>too much of it, and none of it speaks to them</b>.<br>
+    Context-First filters everything against who they are: every answer carries
+    a tag, a reason, a pinned source — so they see what's actually for them.
+  </p>
+  <div class="scroll-hint reveal d3">Scroll</div>
+</section>
+
+<!-- S4 · five mechanisms — vertical-scroll-driven horizontal track -->
+<section class="scene cc-scrolly act1" id="scene-mechanisms" data-label="Mechanisms"
+         style="display:block; min-height:auto; padding:0;">
+  <!-- tall spacer; its scroll progress drives the horizontal track -->
+  <div class="cc-track-wrap" id="cc-track-wrap">
+    <div class="cc-sticky">
+      <div class="cc-track" id="cc-track">
+
+        <!-- 1 · Identity — double -->
+        <article class="cc-panel">
+          <div class="cc-shots two">
+            <img src="./screenshots/01-onboarding.png" alt="Onboarding" loading="eager" decoding="async">
+            <img src="./screenshots/01b-onboarding-step2.png" alt="Onboarding continued" loading="eager" decoding="async">
+          </div>
+          <div class="cc-text">
+            <div class="n">1</div>
+            <h3>Identity Awareness</h3>
+            <p>Onboarding answers become a working filter for the whole app — not a profile field stored and forgotten.</p>
+          </div>
+        </article>
+
+        <!-- 2 · Home — double -->
+        <article class="cc-panel">
+          <div class="cc-shots two">
+            <img src="./screenshots/02-home.png" alt="Home" loading="eager" decoding="async">
+            <img src="./screenshots/02b-home-scrolled.png" alt="Home scrolled" loading="eager" decoding="async">
+          </div>
+          <div class="cc-text">
+            <div class="n">2</div>
+            <h3>A home that knows them</h3>
+            <p>The home screen surfaces services against that filter — a fresh arrival and a six-month migrant never see the same first screen.</p>
+          </div>
+        </article>
+
+        <!-- 3 · Tags — double -->
+        <article class="cc-panel">
+          <div class="cc-shots two">
+            <img src="./screenshots/04-qa-list.png" alt="Q&amp;A list with tags" loading="eager" decoding="async">
+            <img src="./screenshots/04b-qa-list-scrolled.png" alt="Q&amp;A list scrolled" loading="eager" decoding="async">
+          </div>
+          <div class="cc-text">
+            <div class="n">3</div>
+            <h3>Tags that do the reading</h3>
+            <p>Who answered, where it came from, whether it's still current, how urgent — every post carries it in plain labels.</p>
+          </div>
+        </article>
+
+        <!-- 4 · Volunteer + Chat merged — double (match + chat) -->
+        <article class="cc-panel">
+          <div class="cc-shots two">
+            <img src="./screenshots/06-volunteer-match.png" alt="Volunteer match" loading="eager" decoding="async">
+            <img src="./screenshots/08-chat.png" alt="Chat with pinned context" loading="eager" decoding="async">
+          </div>
+          <div class="cc-text">
+            <div class="n">4</div>
+            <h3>The volunteer actually knows you</h3>
+            <p>The match is suggested because they've <b>been through what you're going through</b> — same situation, same first language, arrived recently too. And when you message them, the chat <b>carries the context</b> automatically: the originating Q&amp;A post and your relevant profile tags come along.</p>
+          </div>
+        </article>
+
+      </div>
+      <div class="cc-idx" id="cc-idx">
+        <span class="on"></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ ACT 2 · HOW I BUILT ══════════ -->
+
+<!-- S5 · workflow intro + 4-stage architecture overview (merged) -->
+<section class="scene act2" id="scene-arch" data-label="How I Built">
+  <h2 class="big reveal">How I Built: <span class="big-sub">AI–UX Engineer Loop</span></h2>
+  <p class="subhead reveal d1">Write the spec first, fix the visual source, abstract it into structure, then implement end-to-end.</p>
+  <div class="arch reveal d2">
+    <div class="stage reveal d1">
+      <span class="tag t-blue">Stage 1</span>
+      <h3>A first visual prototype</h3>
+      <div class="deliv">Explore in <b>Google Stitch</b>, then hand off / export to <b>Figma</b>.</div>
+    </div>
+    <div class="arrow reveal d1">&rarr;</div>
+    <div class="stage reveal d2">
+      <span class="tag t-lilac">Stage 2</span>
+      <h3>Deliverable HTML</h3>
+      <div class="deliv">Use <b>Figma MCP</b> to build in HTML — our handoff to the build part.</div>
+    </div>
+    <div class="arrow reveal d2">&rarr;</div>
+    <div class="stage reveal d3">
+      <span class="tag t-sand">Stage 3</span>
+      <h3>Structure &amp; Components</h3>
+      <div class="deliv"><b>design.md</b> + <b>struct.md</b> + <b>spec.md</b> + Components, then validate the render.</div>
+    </div>
+    <div class="arrow reveal d3">&rarr;</div>
+    <div class="stage reveal d4">
+      <span class="tag t-mint">Stage 4</span>
+      <h3>A running iOS app</h3>
+      <div class="deliv">Build each page, then <b>build &amp; package the app</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- S7 · Stage 1 — Stitch → Figma (3 steps, st-scrolly, same as Stage 2) -->
+<section class="scene st-scrolly act2" id="scene-stage1" data-label="Stage 1"
+         style="display:block; min-height:auto; padding:0;">
+  <div class="st-stage">
+    <div class="st-figure" data-fig="stage1">
+      <div class="shot on" data-step="1"><img src="./process/googlestitch_full.png" alt="Google Stitch project canvas" loading="eager" decoding="async"></div>
+      <div class="shot" data-step="2"><img src="./process/googlestitch_exporttofigma.png" alt="Stitch one-tap export to Figma" loading="eager" decoding="async"></div>
+      <div class="shot" data-step="3"><img src="./process/figmafull.png" alt="9 screens imported into Figma" loading="eager" decoding="async"></div>
+    </div>
+    <div class="st-note" id="note-stage1">
+      <!-- Stage 1 header: two logos in identical rounded tiles. Stitch
+           = bitmap on light tile; Figma = inline SVG on black tile.
+           Same size, same corner radius — visually paired. -->
+      <div class="st-logos">
+        <span class="tile tile-stitch">
+          <img src="assets/icon-stitch.png" alt="Google Stitch" loading="eager" decoding="async">
+        </span>
+        <span class="plus">+</span>
+        <span class="tile tile-figma">
+          <!-- Figma official mark — five geometric tiles, inline SVG -->
+          <svg viewBox="0 0 38 57" xmlns="http://www.w3.org/2000/svg" aria-label="Figma" role="img">
+            <path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/>
+            <path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/>
+            <path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/>
+            <path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/>
+            <path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/>
+          </svg>
+        </span>
+      </div>
+      <div class="stage-name">Stage 1 · First Version, Fast</div>
+      <div class="swap">
+        <div class="step-head" data-no>Explore in Google Stitch</div>
+        <p class="step-body" data-body>Wrote the Context-First brief in <b>Markdown</b>; Google Stitch generated a 9-page visual hypothesis from it.</p>
+      </div>
+      <div class="idx" data-idx><span class="on"></span><span></span><span></span></div>
+    </div>
+  </div>
+  <div class="st-steps">
+    <div class="st-step" data-st="stage1" data-step="1"></div>
+    <div class="st-step" data-st="stage1" data-step="2"></div>
+    <div class="st-step" data-st="stage1" data-step="3"></div>
+  </div>
+</section>
+
+<!-- S8 · Stage 2 — Figma → HTML (3 steps) -->
+<section class="scene st-scrolly act2" id="scene-stage2" data-label="Stage 2"
+         style="display:block; min-height:auto; padding:0;">
+  <div class="st-stage">
+    <div class="st-figure" data-fig="stage2">
+      <div class="shot on" data-step="1"><img src="./process/figmafull.png" alt="The Figma file — 9 screens" loading="eager" decoding="async"></div>
+      <!-- Two terminal captures composed as one staggered shot -->
+      <div class="shot stack" data-step="2">
+        <img class="back"  src="./process/figmamcp.png"  alt="Terminal calling the Figma MCP" loading="eager" decoding="async">
+        <img class="front" src="./process/figmamcp2.png" alt="Figma MCP returning design context" loading="eager" decoding="async">
+      </div>
+      <!-- TODO: swap to the Cursor 9-HTML screenshot once saved to process/ -->
+      <!-- 9 HTML pages: file list (front, top-left) + rendered output (back, bottom-right) -->
+      <!-- 9-file list (front, top-left — shows the file menu) over the
+           rendered HTML (back, peeking bottom-right) -->
+      <div class="shot stack stack-tl" data-step="3">
+        <img class="back"  src="./process/figmatohtml.png" alt="HTML rendered from Figma" loading="eager" decoding="async">
+        <img class="front" src="./process/htmlfull.png" alt="9 HTML pages generated, file menu" loading="eager" decoding="async">
+      </div>
+    </div>
+    <div class="st-note" id="note-stage2">
+      <!-- Stage 2 logos: Stitch (bitmap) + Cursor (inline SVG) + Claude Code (text chip) -->
+      <div class="st-logos">
+        <span class="tile tile-stitch">
+          <img src="assets/icon-stitch.png" alt="Google Stitch" loading="eager" decoding="async">
+        </span>
+        <span class="plus">+</span>
+        <span class="tile tile-claude">
+          <!-- Cursor mark — official 3D cube bitmap (its own black bg) -->
+          <img src="assets/cursor.png" alt="Cursor" loading="eager" decoding="async">
+        </span>
+        <span class="plus">+</span>
+        <span class="tile tile-claude">
+          <img src="assets/icon-claude.png" alt="Claude Code" loading="eager" decoding="async">
+        </span>
+      </div>
+      <div class="stage-name">Stage 2 · Figma to HTML</div>
+      <div class="swap">
+        <div class="step-head" data-no>The Figma File</div>
+        <p class="step-body" data-body>Stage 1 left a full <b>Figma</b> file — 9 screens, the visual source of truth for everything downstream.</p>
+      </div>
+      <div class="idx" data-idx><span class="on"></span><span></span><span></span></div>
+    </div>
+  </div>
+  <div class="st-steps">
+    <div class="st-step" data-st="stage2" data-step="1"></div>
+    <div class="st-step" data-st="stage2" data-step="2"></div>
+    <div class="st-step" data-st="stage2" data-step="3"></div>
+  </div>
+</section>
+
+<!-- S9 · Stage 3 — Structure and Validation (5 steps) -->
+<section class="scene st-scrolly act2" id="scene-stage3" data-label="Stage 3"
+         style="display:block; min-height:auto; padding:0;">
+  <div class="st-stage">
+    <div class="st-figure" data-fig="stage3">
+      <div class="shot on" data-step="1"><img src="./process/googlestitch_designmd.png" alt="design.md — tokens, type, elevation" loading="eager" decoding="async"></div>
+      <div class="shot" data-step="2"><img src="./process/datamode.png" alt="struct.md — 22 entities, 5 layers data model" loading="eager" decoding="async"></div>
+      <div class="shot" data-step="3"><img src="./process/cursorsturcture.png" alt="spec.md — 4-block page contract, docs structure" loading="eager" decoding="async"></div>
+      <!-- Components: two component pages composed as one staggered shot -->
+      <div class="shot stack" data-step="4">
+        <img class="back"  src="./process/component1.png" alt="AB* component library" loading="eager" decoding="async">
+        <img class="front" src="./process/component2.png" alt="AB* components in use" loading="eager" decoding="async">
+      </div>
+      <!-- Render test: HTML mock vs SwiftUI render, one representative page -->
+      <div class="shot pair" data-step="5">
+        <img class="web"   src="./process/xcode-onbording-web.png"  alt="Onboarding HTML mockup" loading="eager" decoding="async">
+        <img class="phone" src="./process/xcode-onboarding-phone.png" alt="Onboarding rendered for validation" loading="eager" decoding="async">
+      </div>
+    </div>
+    <div class="st-note" id="note-stage3">
+      <!-- Stage 3 logos: Cursor + Claude Code + Xcode (spec authoring → render test) -->
+      <div class="st-logos">
+        <span class="tile tile-claude">
+          <!-- Cursor mark — official 3D cube bitmap (its own black bg) -->
+          <img src="assets/cursor.png" alt="Cursor" loading="eager" decoding="async">
+        </span>
+        <span class="plus">+</span>
+        <span class="tile tile-claude">
+          <img src="assets/icon-claude.png" alt="Claude Code" loading="eager" decoding="async">
+        </span>
+        <span class="plus">+</span>
+        <span class="tile tile-xcode">
+          <img src="assets/xcode-logo-png_seeklogo-486872.png" alt="Xcode" loading="eager" decoding="async">
+        </span>
+      </div>
+      <div class="stage-name">Stage 3 · Structure and Validation</div>
+      <div class="swap">
+        <div class="step-head" data-no><b>design.md</b> <span class="dim">+ struct.md + spec.md + Components + Render Test</span></div>
+        <p class="step-body" data-body>Explored visual directions in Google Stitch, then exported its design spec — that becomes our strict visual standard for everything after.</p>
+      </div>
+      <div class="idx" data-idx><span class="on"></span><span></span><span></span><span></span><span></span></div>
+    </div>
+  </div>
+  <div class="st-steps">
+    <div class="st-step" data-st="stage3" data-step="1"></div>
+    <div class="st-step" data-st="stage3" data-step="2"></div>
+    <div class="st-step" data-st="stage3" data-step="3"></div>
+    <div class="st-step" data-st="stage3" data-step="4"></div>
+    <div class="st-step" data-st="stage3" data-step="5"></div>
+  </div>
+</section>
+
+<!-- S10 · Stage 4 — Xcode Integration (3 steps, paired web↔phone) -->
+<section class="scene st-scrolly act2" id="scene-stage4" data-label="Stage 4"
+         style="display:block; min-height:auto; padding:0;">
+  <div class="st-stage">
+    <div class="st-figure" data-fig="stage4">
+      <div class="shot pair on" data-step="1">
+        <img class="web"   src="./process/xcode-onbording-web.png" alt="Onboarding HTML mockup" loading="eager" decoding="async">
+        <img class="phone" src="./process/xcode-onboarding-phone.png" alt="Onboarding SwiftUI render" loading="eager" decoding="async">
+      </div>
+      <div class="shot pair" data-step="2">
+        <img class="web"   src="./process/xcode-community-web.png" alt="Community HTML mockup" loading="eager" decoding="async">
+        <img class="phone" src="./process/xcode-community-phone.png" alt="Community SwiftUI render" loading="eager" decoding="async">
+      </div>
+      <!-- Final: the full 10-page app wall -->
+      <div class="shot" data-step="3"><img src="./screenshots/flow.png" alt="The final app — 10 pages, built and running" loading="eager" decoding="async"></div>
+    </div>
+    <div class="st-note" id="note-stage4">
+      <!-- Stage 4 logos: Xcode + Claude Code (the build tools) -->
+      <div class="st-logos">
+        <span class="tile tile-xcode">
+          <!-- Xcode official icon — transparent bg, hammer juts out -->
+          <img src="assets/xcode-logo-png_seeklogo-486872.png" alt="Xcode" loading="eager" decoding="async">
+        </span>
+        <span class="plus">+</span>
+        <span class="tile tile-claude">
+          <img src="assets/icon-claude.png" alt="Claude Code" loading="eager" decoding="async">
+        </span>
+      </div>
+      <div class="stage-name">Stage 4 · Xcode Build</div>
+      <div class="swap">
+        <div class="step-head" data-no>Page by Page in SwiftUI</div>
+        <p class="step-body" data-body>Every page built 1:1 against the HTML truth — pixel-aligned (<b>HTML left, render right</b>).</p>
+      </div>
+      <div class="idx" data-idx><span class="on"></span><span></span><span></span></div>
+    </div>
+  </div>
+  <div class="st-steps">
+    <div class="st-step" data-st="stage4" data-step="1"></div>
+    <div class="st-step" data-st="stage4" data-step="2"></div>
+    <div class="st-step" data-st="stage4" data-step="3"></div>
+  </div>
+</section>
+
+<!-- ══════════ ACT 3 · VIDEO (final scene) ══════════ -->
+
+<section class="scene act3" id="scene-video" data-label="Video">
+  <h2 class="reveal">Video Demo</h2>
+  <div class="video-frame reveal d1">
+    <iframe
+      src="https://www.youtube.com/embed/idXhiHZGZGA?rel=0&modestbranding=1"
+      title="AussieBridge / Linkaroo demo"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen loading="lazy"></iframe>
+  </div>
+</section>
+
+<script>
+  /* ── Scene observer: rail + reveal for static scenes ────────── */
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  const rail   = document.querySelector('.rail');
+
+  scenes.forEach((s) => {
+    const a = document.createElement('a');
+    a.href = '#' + s.id;
+    a.title = s.dataset.label || s.id;
+    rail.appendChild(a);
+  });
+  const dots = Array.from(rail.children);
+
+  let activeIdx = -1;
+  function setActive(idx) {
+    if (idx === activeIdx) return;
+    activeIdx = idx;
+    scenes.forEach((s, i) => s.classList.toggle('is-active', i === idx));
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+  }
+
+  const sceneObserver = new IntersectionObserver((entries) => {
+    let best = null;
+    entries.forEach(e => {
+      if (e.isIntersecting && (!best || e.intersectionRatio > best.intersectionRatio)) best = e;
+    });
+    if (best) setActive(scenes.indexOf(best.target));
+  }, { threshold: [0.2, 0.4, 0.6], rootMargin: '-6% 0px -6% 0px' });
+  scenes.forEach(s => sceneObserver.observe(s));
+  setActive(0);
+
+  /* ── Mechanisms · vertical scroll → horizontal track ───────────
+     This block ONLY renders the horizontal translateX from scroll
+     progress. Snapping / stepping is owned by the global scroll
+     controller below, which computes the panel stops itself. */
+  const ccWrap  = document.getElementById('cc-track-wrap');
+  const ccTrack = document.getElementById('cc-track');
+  const ccDots  = document.getElementById('cc-idx').children;
+  const CC_PANELS = 4;
+
+  if (ccWrap && ccTrack) {
+    let ticking = false;
+    const ccDist = () => ccWrap.offsetHeight - window.innerHeight;
+
+    const render = () => {
+      ticking = false;
+      const r = ccWrap.getBoundingClientRect();
+      const dist = ccDist();
+      let p = dist > 0 ? -r.top / dist : 0;
+      p = p < 0 ? 0 : p > 1 ? 1 : p;
+      ccTrack.style.setProperty('--p', p.toFixed(4));
+      const idx = Math.min(CC_PANELS - 1, Math.round(p * (CC_PANELS - 1)));
+      for (let i = 0; i < ccDots.length; i++)
+        ccDots[i].classList.toggle('on', i === idx);
+    };
+    const onScrollCC = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(render); }
+    };
+
+    window.addEventListener('scroll', onScrollCC, { passive: true });
+    window.addEventListener('resize', onScrollCC);
+    render();
+  }
+
+  /* ── Per-stage sticky-scroll (13 steps) ─────────────────────── */
+  const STAGES = {
+    /* Stage 1 uses {head, body} per step — head = short action title,
+       body = what was done. applyStage() detects the object shape. */
+    stage1: {
+      total: 3,
+      1: { head: 'Explore in Google Stitch',
+           body: 'Wrote the Context-First brief in <b>Markdown</b>; Google Stitch generated a 9-page visual hypothesis from it.' },
+      2: { head: 'Export to Figma',
+           body: 'One-tap exported all 9 screens into <b>Figma</b>, design tokens carried over intact.' },
+      3: { head: 'Editable File in Figma',
+           body: "Stitch output can't be re-edited; from here every pixel-level change is made on the <b>Figma</b> file." },
+    },
+    stage2: {
+      total: 3,
+      1: { head: 'The Figma File',
+           body: 'Stage 1 left a full <b>Figma</b> file — 9 screens, the visual source of truth for everything downstream.' },
+      2: { head: 'Bridge via Figma MCP',
+           body: 'In the terminal, <b>Claude Code + Cursor</b> pull each screen through the <b>Figma MCP</b> — design context, not screenshots.' },
+      3: { head: '9 HTML Pages',
+           body: 'Every screen is rebuilt as a <b>diffable HTML page</b> — 9 in total, browser-openable and reviewable.' },
+    },
+    /* Stage 3 mocks a persistent list: every step's head shows the full
+       chain, only the current item is <b> (the rest .dim). */
+    stage3: {
+      total: 5,
+      1: { head: '<b>design.md</b> <span class="dim">+ struct.md + spec.md + Components + Render Test</span>',
+           body: 'Explored visual directions in Google Stitch, then exported its design spec — that becomes our strict visual standard for everything after.' },
+      2: { head: '<span class="dim">design.md +</span> <b>struct.md</b> <span class="dim">+ spec.md + Components + Render Test</span>',
+           body: 'A shared data model agreed with the team, extended with our own part — 22 entities mapped into 5 Context-First layers.' },
+      3: { head: '<span class="dim">design.md + struct.md +</span> <b>spec.md</b> <span class="dim">+ Components + Render Test</span>',
+           body: 'How every page is written: a global page map and conventions first, then a 4-block contract per page — plus the cross-page flow and navigation rules.' },
+      4: { head: '<span class="dim">design.md + struct.md + spec.md +</span> <b>Components</b> <span class="dim">+ Render Test</span>',
+           body: '30+ shared SwiftUI components defined once and reused across every page when building — e.g. Header, Button.' },
+      5: { head: '<span class="dim">design.md + struct.md + spec.md + Components +</span> <b>Render Test</b>',
+           body: 'Render 1–2 representative pages from the four artefacts first — if the spec holds up there, it scales to all 9.' },
+    },
+    stage4: {
+      total: 3,
+      1: { head: 'Page-by-Page in SwiftUI',
+           body: 'Every page built 1:1 against the HTML truth — pixel-aligned (<b>HTML left, render right</b>).' },
+      2: { head: 'All 9 Pages Verified',
+           body: 'Each page checked in pairs — <b>HTML is the truth, SwiftUI is the implementation</b>, kept aligned.' },
+      3: { head: 'It Runs End-to-End',
+           body: 'XcodeGen stands up the host: <b>@Observable AppState + Route enum + 4-tab NavigationStack</b> — running.' },
+    },
+  };
+
+  function applyStage(stageId, step) {
+    const note = document.getElementById('note-' + stageId);
+    const fig  = document.querySelector('.st-figure[data-fig="' + stageId + '"]');
+    if (!note || !fig) return;
+    if (+note.dataset.active === step) return;
+    note.dataset.active = step;
+
+    fig.querySelectorAll('.shot').forEach(sh =>
+      sh.classList.toggle('on', +sh.dataset.step === step));
+    const idx = note.querySelector('[data-idx]');
+    Array.from(idx.children).forEach((s, i) => s.classList.toggle('on', i === step - 1));
+
+    note.classList.add('is-fading');
+    setTimeout(() => {
+      const data = STAGES[stageId];
+      const v = data[step];
+      if (typeof v === 'object') {
+        // {head, body}: head may carry markup (<b>/<span>), so innerHTML.
+        // Content is static, authored here — no user input, safe.
+        note.querySelector('[data-no]').innerHTML     = v.head;
+        note.querySelector('[data-body]').innerHTML   = v.body;
+      } else {
+        // Stage 2/3/4 shape: STEP x / total + body string (unchanged)
+        note.querySelector('[data-no]').textContent = 'STEP ' + step + ' / ' + data.total;
+        note.querySelector('[data-body]').innerHTML = v;
+      }
+      note.classList.remove('is-fading');
+    }, 360);
+  }
+
+  const stObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) applyStage(e.target.dataset.st, +e.target.dataset.step);
+    });
+  }, { threshold: 0.5, rootMargin: '-12% 0px -12% 0px' });
+  document.querySelectorAll('.st-step').forEach(s => stObserver.observe(s));
+
+  /* ── Global scroll controller ───────────────────────────────────
+     One ordered list of "stops" (scrollY) makes the whole deck a set
+     of discrete positions: ↑/↓ step exactly one stop; after free
+     scrolling settles, snap to the nearest stop. Stops = every scene
+     top, the 5 Mechanisms panels, and every Stage step (.st-step) so
+     working-process inner pages step precisely too. Content logic
+     (applyStage / IO) is untouched — we only land scroll on the
+     positions that trigger it. */
+  let STOPS = [];
+  let progScroll = false;          // true while we drive a smooth scroll
+  let progTimer = null;
+
+  function buildStops() {
+    const ys = new Set();
+    scenes.forEach(s => {
+      if (s.id === 'scene-mechanisms' && ccWrap) {
+        // Compute the panel stops here from live layout:
+        // each panel i is centred at wrapTop + i/(N-1) * (wrapH - vh).
+        const wrapTop = ccWrap.getBoundingClientRect().top + window.scrollY;
+        const dist = ccWrap.offsetHeight - window.innerHeight;
+        for (let i = 0; i < CC_PANELS; i++)
+          ys.add(Math.round(wrapTop + (i / (CC_PANELS - 1)) * dist));
+      } else {
+        ys.add(Math.round(s.getBoundingClientRect().top + window.scrollY));
+      }
+    });
+    // Stage 1–4 inner steps: each .st-step placeholder triggers applyStage
+    document.querySelectorAll('.st-step').forEach(st => {
+      const top = st.getBoundingClientRect().top + window.scrollY;
+      // land a bit into the step so its IntersectionObserver fires
+      ys.add(Math.round(top - window.innerHeight * 0.30));
+    });
+    STOPS = [...ys].filter(y => y >= 0).sort((a, b) => a - b);
+  }
+
+  function goToStop(dir) {
+    if (!STOPS.length) return;
+    const y = window.scrollY;
+    const tol = 6;
+    let i = STOPS.findIndex(s => s > y + tol);          // first stop below
+    if (dir > 0) {                                       // ↓ next
+      if (i === -1) i = STOPS.length - 1;
+    } else {                                             // ↑ prev
+      i = i === -1 ? STOPS.length - 1 : i - 1;
+      while (i > 0 && STOPS[i] >= y - tol) i--;
+    }
+    i = Math.max(0, Math.min(STOPS.length - 1, i));
+    smoothTo(STOPS[i]);
+  }
+
+  function nearestStop() {
+    if (!STOPS.length) return null;
+    const y = window.scrollY;
+    return STOPS.reduce((best, s) =>
+      Math.abs(s - y) < Math.abs(best - y) ? s : best, STOPS[0]);
+  }
+
+  function smoothTo(top) {
+    progScroll = true;
+    clearTimeout(progTimer);
+    window.scrollTo({ top, behavior: 'smooth' });
+    progTimer = setTimeout(() => { progScroll = false; }, 650);
+  }
+
+  // ↑/↓ (+ PageUp/Down / Space) step exactly one stop
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
+      e.preventDefault(); goToStop(1);
+    } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
+      e.preventDefault(); goToStop(-1);
+    }
+  });
+
+  // Free scroll: after it settles, ease to the nearest stop
+  let settleTimer = null;
+  window.addEventListener('scroll', () => {
+    if (progScroll) return;
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      const n = nearestStop();
+      if (n != null && Math.abs(n - window.scrollY) > 4) smoothTo(n);
+    }, 200);
+  }, { passive: true });
+
+  window.addEventListener('resize', buildStops);
+  window.addEventListener('load', buildStops);
+  buildStops();
+  // layout/images may not be settled yet — rebuild after a frame and
+  // once more shortly after, so the 5 Mechanisms stops are accurate.
+  requestAnimationFrame(buildStops);
+  setTimeout(buildStops, 400);
+</script>
+</body>
+</html>
