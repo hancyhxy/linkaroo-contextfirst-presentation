@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Context First — Xinyi Han · Checkpoint 3</title>
+<title>AI Product Workflow — Linkaroo · Xinyi Han</title>
 <!-- Favicon: a light-blue dot in the project's --azure-mid (#1a5a8a),
      inlined as an SVG data-URI so it needs no extra file/request and
      survives the GitHub Pages relative-path setup. -->
@@ -11,10 +11,10 @@
 <!--
   Scrollytelling presentation for AussieBridge / Linkaroo Checkpoint 3.
 
-  ACT 1  Context First
-    S1  Title      — minimal: logo + Linkaroo + "Context-First." + one line  (light)
-    S2  Product    — cover.png App-Store quad on a near-black bleed          (dark)
-    S3  Concept    — intro line for the five mechanisms                       (light)
+  ACT 1  AI Product Workflow → Context First
+    S1  Cover      — black split-layout cover from the Linkaroo workflow post
+    S2  Workflow   — 0→1 in two weeks + the four-iteration build process
+    S3  Concept    — why the resulting product is Context-First
     S4  Mechanisms — City-Echo sticky-scroll: left phone shot, right note × 5
   ACT 2  How I Built  (blue, no orange)
     S5  Workflow   — title + 4-stage architecture overview (merged)
@@ -127,70 +127,102 @@
      ════════════════════════════════════════════════════════════ */
   .act1 { background: var(--cream); color: var(--azure-navy); }
 
-  /* S1 — minimal title (light, no image) */
+  /* S1 — black split-layout cover */
   #scene-title {
-    background: linear-gradient(165deg,
-      var(--cream-top) 0%, var(--cream) 55%, var(--cream-bottom) 100%);
+    background: #0d0d0d;
+    padding: 0;
+    overflow: hidden;
   }
-  #scene-title .brand {
-    display: flex; align-items: center; gap: 14px;
-    margin-bottom: 5vh;
+  #scene-title .cover-frame {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
   }
-  #scene-title .brand svg { display: block; }
-  #scene-title .brand .name {
-    font-family: var(--sans);
-    font-size: clamp(20px, 2.1vw, 30px);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--azure-navy);
-  }
-  #scene-title h1 {
-    font-family: var(--serif);
-    font-weight: 600;
-    font-size: clamp(52px, 9vw, 140px);
-    line-height: 1.0;
-    letter-spacing: -0.025em;
-    color: var(--azure-navy);
-  }
-  #scene-title h1 .dot { color: var(--sky-cyan); }
-  #scene-title .tag {
-    margin-top: 5vh;
-    font-size: clamp(15px, 1.7vw, 23px);
-    color: var(--ink-soft);
-    max-width: 30ch;
-    line-height: 1.5;
-    text-align: center;
-  }
-  #scene-title .tag b { color: var(--azure-mid); font-weight: 600; }
-
-  /* S2 — product quad, near-black bleed (dark) */
-  #scene-product { background: #0a0a0a; color: #fff; padding: 4vh 2vw; }
-  #scene-product .frame {
-    flex: 0 0 auto;
+  #scene-title .cover-frame img {
     width: 100%;
-    display: flex; align-items: center; justify-content: center;
-  }
-  #scene-product img {
-    width: min(1500px, 95vw);
-    max-width: 95vw;
-    max-height: 74vh;
-    height: auto;
+    height: 100%;
     object-fit: contain;
-    /* the asset has its own black backdrop — no frame, it just bleeds */
+    display: block;
   }
-  #scene-product .caption { margin-top: 3.4vh; text-align: center; max-width: 60ch; }
-  #scene-product .caption .l1 {
-    font-family: var(--sans);   /* not a title — sans per the global rule */
-    font-size: clamp(20px, 2.3vw, 30px);
-    font-weight: 600;
-    color: #fff;
+  #scene-title .scroll-hint { color: rgba(255,255,255,.55); }
+  #scene-title .scroll-hint::after {
+    background: linear-gradient(rgba(255,255,255,.55), transparent);
   }
-  #scene-product .caption .l1 em { font-style: italic; color: var(--sky-cyan); }
-  #scene-product .caption .l2 {
+
+  /* S2 — AI workflow thesis + four iterations */
+  #scene-product {
+    background:
+      radial-gradient(circle at 90% 10%, rgba(34,211,238,.16), transparent 26%),
+      linear-gradient(160deg, var(--cream-top), var(--cream));
+    color: var(--azure-navy);
+    padding: 6vh 6vw;
+    align-items: stretch;
+  }
+  #scene-product .workflow-hero {
+    width: min(1500px, 100%);
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #scene-product .workflow-kicker {
+    font-family: var(--sans);
+    font-size: clamp(12px, 1.1vw, 16px);
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--azure-mid);
+  }
+  #scene-product .workflow-title {
+    margin-top: 2.2vh;
+    font-family: var(--serif);
+    font-size: clamp(54px, 7.6vw, 116px);
+    font-weight: 700;
+    line-height: .92;
+    letter-spacing: -.035em;
+    color: var(--azure-navy);
+    max-width: 12ch;
+  }
+  #scene-product .workflow-title em {
+    color: var(--azure-mid);
+    font-weight: 500;
+  }
+  #scene-product .workflow-lead {
+    margin-top: 2.8vh;
+    max-width: 64ch;
+    font-size: clamp(16px, 1.55vw, 22px);
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  #scene-product .workflow-lead b { color: var(--azure-navy); }
+  #scene-product .workflow-steps {
+    margin-top: 6vh;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(18px, 2vw, 34px);
+  }
+  #scene-product .workflow-step {
+    border-top: 3px solid var(--azure-navy);
+    padding-top: 18px;
+  }
+  #scene-product .workflow-step .n {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    color: var(--azure-mid);
+  }
+  #scene-product .workflow-step h3 {
     margin-top: 10px;
-    font-size: clamp(12px, 1.2vw, 15px);
-    color: rgba(255,255,255,.55);
-    line-height: 1.55;
+    font-size: clamp(17px, 1.6vw, 23px);
+    line-height: 1.12;
+    color: var(--azure-navy);
+  }
+  #scene-product .workflow-step p {
+    margin-top: 10px;
+    font-size: clamp(12px, 1.05vw, 15px);
+    line-height: 1.5;
+    color: var(--ink-soft);
   }
 
   /* S3 — concept intro (light) */
@@ -765,33 +797,52 @@
 
 <nav class="rail" aria-hidden="true"></nav>
 
-<!-- ══════════ ACT 1 · CONTEXT FIRST ══════════ -->
+<!-- ══════════ ACT 1 · AI PRODUCT WORKFLOW → CONTEXT FIRST ══════════ -->
 
-<!-- S1 · minimal title (light, no image) -->
-<section class="scene act1" id="scene-title" data-label="Context First">
-  <div class="brand reveal">
-    <!-- Linkaroo mark, inlined from docs/branding/logo.svg (two linked rings) -->
-    <svg width="46" height="46" viewBox="0 0 1024 1024" aria-hidden="true">
-      <circle cx="632" cy="512" r="240" fill="#0C2C5C"/>
-      <circle cx="392" cy="512" r="180" fill="#22D3EE"/>
-    </svg>
-    <span class="name">Linkaroo</span>
-  </div>
-  <h1 class="reveal d1">Context-First<span class="dot">.</span></h1>
-  <p class="tag reveal d3">Xinyi Han</p>
-  <div class="scroll-hint reveal d4">Scroll</div>
-</section>
-
-<!-- S2 · product quad on near-black bleed (dark) -->
-<section class="scene" id="scene-product" data-label="The Product">
-  <div class="frame">
-    <img class="reveal" src="./screenshots/cover.png"
-         alt="App Store style screens — personalize, arrive, sourced answers, 1-on-1 help"
+<!-- S1 · black split-layout workflow cover -->
+<section class="scene" id="scene-title" data-label="AI Workflow Cover">
+  <div class="cover-frame">
+    <img class="reveal" src="./screenshots/ai-workflow-cover.png"
+         alt="From specification to a native iOS app — Linkaroo AI workflow cover"
          loading="eager" decoding="async">
   </div>
-  <div class="caption">
-    <p class="l1 reveal d2">Everything is filtered for <em>each user.</em></p>
+  <div class="scroll-hint reveal d3">Scroll</div>
+</section>
+
+<!-- S2 · four-iteration workflow, distilled from the project post -->
+<section class="scene" id="scene-product" data-label="AI Product Workflow">
+  <div class="workflow-hero">
+    <p class="workflow-kicker reveal">AI Product Workflow</p>
+    <h1 class="workflow-title reveal d1">From 0 to 1<br><em>in 2 Weeks.</em></h1>
+    <p class="workflow-lead reveal d2">
+      A non-technical designer used a <b>human-led, AI-assisted workflow</b>
+      to turn a product brief into a runnable native iOS prototype.
+    </p>
+
+    <div class="workflow-steps reveal d3">
+      <article class="workflow-step">
+        <span class="n">01</span>
+        <h3>Brief → Visual Hypothesis</h3>
+        <p>Product context becomes nine screens worth testing, not a blank canvas.</p>
+      </article>
+      <article class="workflow-step">
+        <span class="n">02</span>
+        <h3>Visual Source → Ground Truth</h3>
+        <p>Figma MCP and Claude Code turn visual intent into reviewable HTML references.</p>
+      </article>
+      <article class="workflow-step">
+        <span class="n">03</span>
+        <h3>Specs → SwiftUI Components</h3>
+        <p>Tokens, 22 data entities and page contracts resolve into 30 reusable components.</p>
+      </article>
+      <article class="workflow-step">
+        <span class="n">04</span>
+        <h3>App Integration → Runtime</h3>
+        <p>XcodeGen, AppState and typed routes assemble the final four-tab iOS app.</p>
+      </article>
+    </div>
   </div>
+  <div class="scroll-hint reveal d4">The product idea</div>
 </section>
 
 <!-- S3 · concept intro (light) -->
