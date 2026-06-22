@@ -13,12 +13,11 @@
 
   ACT 1  AI Product Workflow → Context First
     S1  Cover      — black split-layout cover from the Linkaroo workflow post
-    S2  Workflow   — 0→1 in two weeks + the four-iteration build process
+    S2  Workflow   — enriched 4-stage architecture + Stage 3⇄4 feedback loop
     S3  Concept    — why the resulting product is Context-First
     S4  Mechanisms — City-Echo sticky-scroll: left phone shot, right note × 5
-  ACT 2  How I Built  (blue, no orange)
-    S5  Workflow   — title + 4-stage architecture overview (merged)
-    S6-9  Stages    — each a sticky-scroll: big process shot + side note,
+  ACT 2  Detailed Build Stages  (blue, no orange)
+    S5-8  Stages    — each a sticky-scroll: big process shot + side note,
                      13 steps total, sourced from ./process/
   ACT 3  Media
     S11 Video      — YouTube embed
@@ -127,102 +126,96 @@
      ════════════════════════════════════════════════════════════ */
   .act1 { background: var(--cream); color: var(--azure-navy); }
 
-  /* S1 — black split-layout cover */
+  /* S1 — editable black split-layout workflow cover */
   #scene-title {
     background: #0d0d0d;
-    padding: 0;
+    color: #f2eee7;
+    padding: 5vh 4vw;
     overflow: hidden;
   }
-  #scene-title .cover-frame {
-    position: absolute;
-    inset: 0;
+  #scene-title .cover-layout {
+    width: min(1760px, 100%);
+    height: min(850px, 84vh);
     display: grid;
-    place-items: center;
+    grid-template-columns: minmax(480px, .78fr) minmax(0, 1.35fr);
+    align-items: stretch;
+    gap: clamp(32px, 4vw, 76px);
   }
-  #scene-title .cover-frame img {
+  #scene-title .cover-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-left: clamp(12px, 2vw, 36px);
+  }
+  #scene-title .cover-tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4vh;
+  }
+  #scene-title .cover-tools img {
+    width: 46px;
+    height: 46px;
+    object-fit: contain;
+    border-radius: 11px;
+    background: #1d1d1d;
+  }
+  #scene-title .cover-tools .plus {
+    color: rgba(255,255,255,.28);
+    font-size: 17px;
+  }
+  #scene-title .cover-kicker {
+    font-size: clamp(12px, 1vw, 15px);
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--sky-cyan);
+  }
+  #scene-title .cover-title {
+    margin-top: 2vh;
+    font-family: var(--serif);
+    font-size: clamp(56px, 5.1vw, 96px);
+    line-height: .94;
+    letter-spacing: -.035em;
+    color: #f2eee7;
+    max-width: 12ch;
+  }
+  #scene-title .cover-title em {
+    color: var(--sky-cyan);
+    font-weight: 500;
+  }
+  #scene-title .cover-subtitle {
+    margin-top: 3.2vh;
+    max-width: 48ch;
+    font-size: clamp(16px, 1.4vw, 22px);
+    line-height: 1.55;
+    color: rgba(255,255,255,.68);
+  }
+  #scene-title .cover-meta {
+    margin-top: 4vh;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.45);
+  }
+  #scene-title .cover-visual {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  #scene-title .cover-visual img {
     width: 100%;
-    height: 100%;
+    max-height: 82vh;
+    height: auto;
     object-fit: contain;
     display: block;
   }
   #scene-title .scroll-hint { color: rgba(255,255,255,.55); }
   #scene-title .scroll-hint::after {
     background: linear-gradient(rgba(255,255,255,.55), transparent);
-  }
-
-  /* S2 — AI workflow thesis + four iterations */
-  #scene-product {
-    background:
-      radial-gradient(circle at 90% 10%, rgba(34,211,238,.16), transparent 26%),
-      linear-gradient(160deg, var(--cream-top), var(--cream));
-    color: var(--azure-navy);
-    padding: 6vh 6vw;
-    align-items: stretch;
-  }
-  #scene-product .workflow-hero {
-    width: min(1500px, 100%);
-    margin: auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  #scene-product .workflow-kicker {
-    font-family: var(--sans);
-    font-size: clamp(12px, 1.1vw, 16px);
-    font-weight: 800;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: var(--azure-mid);
-  }
-  #scene-product .workflow-title {
-    margin-top: 2.2vh;
-    font-family: var(--serif);
-    font-size: clamp(54px, 7.6vw, 116px);
-    font-weight: 700;
-    line-height: .92;
-    letter-spacing: -.035em;
-    color: var(--azure-navy);
-    max-width: 12ch;
-  }
-  #scene-product .workflow-title em {
-    color: var(--azure-mid);
-    font-weight: 500;
-  }
-  #scene-product .workflow-lead {
-    margin-top: 2.8vh;
-    max-width: 64ch;
-    font-size: clamp(16px, 1.55vw, 22px);
-    color: var(--ink-soft);
-    line-height: 1.5;
-  }
-  #scene-product .workflow-lead b { color: var(--azure-navy); }
-  #scene-product .workflow-steps {
-    margin-top: 6vh;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(18px, 2vw, 34px);
-  }
-  #scene-product .workflow-step {
-    border-top: 3px solid var(--azure-navy);
-    padding-top: 18px;
-  }
-  #scene-product .workflow-step .n {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .12em;
-    color: var(--azure-mid);
-  }
-  #scene-product .workflow-step h3 {
-    margin-top: 10px;
-    font-size: clamp(17px, 1.6vw, 23px);
-    line-height: 1.12;
-    color: var(--azure-navy);
-  }
-  #scene-product .workflow-step p {
-    margin-top: 10px;
-    font-size: clamp(12px, 1.05vw, 15px);
-    line-height: 1.5;
-    color: var(--ink-soft);
   }
 
   /* S3 — concept intro (light) */
@@ -487,6 +480,30 @@
     color: var(--azure-mid, var(--azure-navy));
     flex-shrink: 0;
   }
+
+  /* The architecture overview now appears as Slide 2. Keep its four
+     detailed cards and the Stage 3 ⇄ Stage 4 loop within one viewport. */
+  .workflow-overview { padding: 5vh 5vw 9vh; }
+  .workflow-overview .eyebrow { margin-bottom: 16px; }
+  .workflow-overview h2.big {
+    font-size: clamp(36px, 4.7vw, 66px);
+    max-width: 24ch;
+  }
+  .workflow-overview .subhead {
+    max-width: 74ch;
+    margin-top: 14px;
+    line-height: 1.5;
+  }
+  .workflow-overview .arch { margin-top: 6vh; }
+  .workflow-overview .arch .stage {
+    min-height: 205px;
+    padding: 28px 22px 24px;
+  }
+  .workflow-overview .arch .deliv {
+    font-size: clamp(13px, 1vw, 15px);
+    line-height: 1.48;
+  }
+  .workflow-overview .scroll-hint { bottom: 2vh; }
 
   /* Per-stage sticky-scroll (big process shot + side note) ─────
      Same machine as .cc-* but tuned for wide landscape screenshots. */
@@ -799,47 +816,63 @@
 
 <!-- ══════════ ACT 1 · AI PRODUCT WORKFLOW → CONTEXT FIRST ══════════ -->
 
-<!-- S1 · black split-layout workflow cover -->
+<!-- S1 · editable black split-layout workflow cover -->
 <section class="scene" id="scene-title" data-label="AI Workflow Cover">
-  <div class="cover-frame">
-    <img class="reveal" src="./screenshots/ai-workflow-cover.png"
-         alt="From specification to a native iOS app — Linkaroo AI workflow cover"
-         loading="eager" decoding="async">
+  <div class="cover-layout">
+    <div class="cover-copy">
+      <div class="cover-tools reveal">
+        <img src="./assets/icon-stitch.png" alt="Google Stitch">
+        <span class="plus">+</span>
+        <img src="./assets/icon-claude.png" alt="Claude Code">
+        <span class="plus">+</span>
+        <img src="./assets/xcode-logo-png_seeklogo-486872.png" alt="Xcode">
+      </div>
+      <p class="cover-kicker reveal d1">AI Product Workflow</p>
+      <h1 class="cover-title reveal d2">From 0 to 1<br><em>in 2 Weeks.</em></h1>
+      <p class="cover-subtitle reveal d3">A non-technical designer used a human-led, AI-assisted workflow to turn a product brief into a runnable native iOS prototype.</p>
+      <p class="cover-meta reveal d4">Xinyi Han · Linkaroo</p>
+    </div>
+    <div class="cover-visual reveal d2">
+      <img src="./screenshots/cover.png"
+           alt="Four Linkaroo product screens"
+           loading="eager" decoding="async">
+    </div>
   </div>
-  <div class="scroll-hint reveal d3">Scroll</div>
+  <div class="scroll-hint reveal d4">Scroll</div>
 </section>
 
-<!-- S2 · four-iteration workflow, distilled from the project post -->
-<section class="scene" id="scene-product" data-label="AI Product Workflow">
-  <div class="workflow-hero">
-    <p class="workflow-kicker reveal">AI Product Workflow</p>
-    <h1 class="workflow-title reveal d1">From 0 to 1<br><em>in 2 Weeks.</em></h1>
-    <p class="workflow-lead reveal d2">
-      A non-technical designer used a <b>human-led, AI-assisted workflow</b>
-      to turn a product brief into a runnable native iOS prototype.
-    </p>
-
-    <div class="workflow-steps reveal d3">
-      <article class="workflow-step">
-        <span class="n">01</span>
-        <h3>Brief → Visual Hypothesis</h3>
-        <p>Product context becomes nine screens worth testing, not a blank canvas.</p>
-      </article>
-      <article class="workflow-step">
-        <span class="n">02</span>
-        <h3>Visual Source → Ground Truth</h3>
-        <p>Figma MCP and Claude Code turn visual intent into reviewable HTML references.</p>
-      </article>
-      <article class="workflow-step">
-        <span class="n">03</span>
-        <h3>Specs → SwiftUI Components</h3>
-        <p>Tokens, 22 data entities and page contracts resolve into 30 reusable components.</p>
-      </article>
-      <article class="workflow-step">
-        <span class="n">04</span>
-        <h3>App Integration → Runtime</h3>
-        <p>XcodeGen, AppState and typed routes assemble the final four-tab iOS app.</p>
-      </article>
+<!-- S2 · four-stage architecture and the Stage 3 ⇄ Stage 4 loop -->
+<section class="scene act2 workflow-overview" id="scene-product" data-label="AI Product Workflow">
+  <div class="eyebrow reveal">From Brief to Runtime</div>
+  <h2 class="big reveal d1">Four Iterations. <span class="big-sub">One AI Product Workflow.</span></h2>
+  <p class="subhead reveal d2">AI works inside each stage. The human fixes intent, validates the output, and decides when the workflow can move forward.</p>
+  <div class="arch reveal d3">
+    <div class="stage reveal d1">
+      <span class="tag t-blue">Stage 1</span>
+      <h3>Brief → Visual Hypothesis</h3>
+      <div class="deliv"><b>product-context.md</b> defines the thesis. Google Stitch turns it into a <b>9-screen hypothesis</b>, then exports to Figma.</div>
+    </div>
+    <div class="arrow reveal d1">&rarr;</div>
+    <div class="stage reveal d2">
+      <span class="tag t-lilac">Stage 2</span>
+      <h3>Visual Source → Ground Truth</h3>
+      <div class="deliv">Figma locks the intent. <b>Figma MCP + Claude Code</b> rebuild each screen as diffable, reviewable HTML.</div>
+    </div>
+    <div class="arrow reveal d2">&rarr;</div>
+    <div class="stage reveal d3">
+      <span class="tag t-sand">Stage 3</span>
+      <h3>Specs → SwiftUI Components</h3>
+      <div class="deliv"><b>design.md</b>, <b>struct.md</b> and <b>spec.md</b> lock tokens, 22 entities and 9 page contracts into <b>30 AB* components</b>.</div>
+    </div>
+    <div class="arrow arrow-loop reveal d3">&#8644;</div>
+    <div class="stage reveal d4">
+      <span class="tag t-mint">Stage 4</span>
+      <h3>App Integration → Runtime</h3>
+      <div class="deliv"><b>XcodeGen + AppState + typed routes</b> connect the pages into a runnable four-tab native iOS app.</div>
+    </div>
+    <div class="loop-note reveal d4">
+      <span class="loop-glyph">&#8635;</span>
+      <span>Runtime exposes cross-page state gaps — return to the specs and components, then update <b>all four artefacts together</b>.</span>
     </div>
   </div>
   <div class="scroll-hint reveal d4">The product idea</div>
@@ -925,49 +958,9 @@
   </div>
 </section>
 
-<!-- ══════════ ACT 2 · HOW I BUILT ══════════ -->
+<!-- ══════════ ACT 2 · DETAILED BUILD STAGES ══════════ -->
 
-<!-- S5 · workflow intro + 4-stage architecture overview (merged) -->
-<section class="scene act2" id="scene-arch" data-label="How I Built">
-  <h2 class="big reveal">How I Built: <span class="big-sub">AI–UX Engineer Loop</span></h2>
-  <p class="subhead reveal d1">Write the spec first, fix the visual source, abstract it into structure, then implement end-to-end.</p>
-  <div class="arch reveal d2">
-    <div class="stage reveal d1">
-      <span class="tag t-blue">Stage 1</span>
-      <h3>A first visual prototype</h3>
-      <div class="deliv">Explore in <b>Google Stitch</b>, then hand off / export to <b>Figma</b>.</div>
-    </div>
-    <div class="arrow reveal d1">&rarr;</div>
-    <div class="stage reveal d2">
-      <span class="tag t-lilac">Stage 2</span>
-      <h3>Deliverable HTML</h3>
-      <div class="deliv">Use <b>Figma MCP</b> to build in HTML — our handoff to the build part.</div>
-    </div>
-    <div class="arrow reveal d2">&rarr;</div>
-    <div class="stage reveal d3">
-      <span class="tag t-sand">Stage 3</span>
-      <h3>Feature &amp; Visual Control</h3>
-      <div class="deliv"><b>design.md</b> + <b>struct.md</b> + <b>spec.md</b> + <b>Components</b>, then validate the render.</div>
-    </div>
-    <div class="arrow arrow-loop reveal d3">&#8644;</div>
-    <div class="stage reveal d4">
-      <span class="tag t-mint">Stage 4</span>
-      <h3>A running iOS app</h3>
-      <div class="deliv">Build each page, then <b>build &amp; package the app</b>.</div>
-    </div>
-    <!-- Loop note: a dashed underline + caption directly BELOW Stage 3
-         + Stage 4 — the only reversible step. Building reveals gaps
-         that send us back to extend the four spec artefacts, kept in
-         sync. Absolutely positioned under that pair (reuses the same
-         horizontal calc the frame proved correct). -->
-    <div class="loop-note reveal d4">
-      <span class="loop-glyph">&#8635;</span>
-      <span>Building reveals gaps — we go back and extend <b>the four spec artefacts</b>, kept in sync</span>
-    </div>
-  </div>
-</section>
-
-<!-- S7 · Stage 1 — Stitch → Figma (3 steps, st-scrolly, same as Stage 2) -->
+<!-- Stage 1 — Stitch → Figma (3 steps, st-scrolly, same as Stage 2) -->
 <section class="scene st-scrolly act2" id="scene-stage1" data-label="Stage 1"
          style="display:block; min-height:auto; padding:0;">
   <div class="st-stage">
